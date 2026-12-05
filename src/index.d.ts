@@ -39,8 +39,12 @@ export interface Vis3Media {
 }
 
 export interface Vis3Props {
-  domainName: string;
-  ID: string;
+  /** Your stream domain, e.g. `stream.domain.com`. Required unless `url` is set. */
+  domainName?: string;
+  /** The video ID. Required unless `url` is set. */
+  ID?: string;
+  /** An embed address to load instead of the one built from `domainName` and `ID`, usually a signed link from the API. */
+  url?: string;
   onLoad?: (media: Vis3Media) => void;
 }
 

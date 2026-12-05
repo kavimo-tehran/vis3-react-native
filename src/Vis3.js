@@ -3,7 +3,13 @@ import { StyleSheet, View } from "react-native";
 import { WebView } from "react-native-webview";
 import createMedia from "./createMedia";
 
-const Vis3 = ({ domainName, ID, onLoad }) => {
+const Vis3 = ({ domainName, ID, url, onLoad }) => {
+  // A signed link from the API (often one-time) replaces the address built from domainName and ID
+  const embedURL = url || `https://${domainName}/${ID}/embed`;
+  const src = `${embedURL}${embedURL.includes("?") ? "&" : "?"}container=vis3-player&callback=vis3_callback`;
+  // The page is served from the stream's origin, which the embed sees as its Referer; with url, that of the link
+  const baseUrl = url ? (url.match(/^https?:\/\/[^/?#]+/) || [""])[0] : `https://${domainName}`;
+
   const webviewRef = useRef(null);
   const eventHandlers = useRef({});
   const pendingRequests = useRef({});
@@ -55,7 +61,7 @@ const Vis3 = ({ domainName, ID, onLoad }) => {
         };
 
         var s = document.createElement('script');
-        s.src = 'https://${domainName}/${ID}/embed?container=vis3-player&callback=vis3_callback';
+        s.src = ${JSON.stringify(src).replace(/</g, "\\u003c")};
         document.body.appendChild(s);
       </script>
     </body>
@@ -66,7 +72,7 @@ const Vis3 = ({ domainName, ID, onLoad }) => {
     <View style={styles.container}>
       <WebView
         ref={webviewRef}
-        source={{ html, baseUrl: `https://${domainName}` }}
+        source={{ html, baseUrl }}
         onMessage={handleMessage}
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction={false}
